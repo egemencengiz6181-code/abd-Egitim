@@ -4,11 +4,14 @@ import { Reveal } from '../components/Reveal'
 import { Button, Eyebrow } from '../components/ui'
 import { institutions, site } from '../data/site'
 import { institutionDetails } from '../data/institutionDetails'
+import { institutionSections } from '../data/institutionSections'
+import { SectionTabs } from '../components/SectionTabs'
 
 export default function KurumDetay() {
   const { slug = '' } = useParams()
   const detail = institutionDetails[slug]
   const meta = institutions.find((i) => i.slug === slug)
+  const sections = institutionSections[slug] ?? {}
 
   if (!detail || !meta) return <Navigate to="/kurumlarimiz" replace />
 
@@ -41,7 +44,23 @@ export default function KurumDetay() {
               </div>
             </Reveal>
 
-            {detail.groups.length > 0 && (
+            {sections['Programlarımız'] && (
+              <Reveal delay={0.05}>
+                <div className="mt-14">
+                  <SectionTabs title="Programlarımız" tabs={sections['Programlarımız']} />
+                </div>
+              </Reveal>
+            )}
+
+            {sections['Rehberlik'] && (
+              <Reveal delay={0.05}>
+                <div className="mt-14">
+                  <SectionTabs title="Rehberlik" tabs={sections['Rehberlik']} />
+                </div>
+              </Reveal>
+            )}
+
+            {detail.groups.length > 0 && !sections['Rehberlik'] && (
               <Reveal delay={0.1}>
                 <div className="mt-12">
                   <h2 className="text-2xl font-bold text-ink">Gruplarımız & Hizmetlerimiz</h2>

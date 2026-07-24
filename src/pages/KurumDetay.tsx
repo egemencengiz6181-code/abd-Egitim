@@ -32,9 +32,9 @@ export default function KurumDetay() {
       />
 
       <section className="py-16 sm:py-20">
-        <div className="max-w-shell container-px grid gap-12 lg:grid-cols-[1.6fr_1fr]">
+        <div className="max-w-shell container-px grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,340px)]">
           {/* İçerik */}
-          <div>
+          <div className="min-w-0">
             <Reveal>
               <Eyebrow>Kurum Hakkında</Eyebrow>
               <div className="mt-6 space-y-5 text-[1.02rem] leading-relaxed text-ink-soft">
@@ -47,7 +47,12 @@ export default function KurumDetay() {
             {sections['Programlarımız'] && (
               <Reveal delay={0.05}>
                 <div className="mt-14">
-                  <SectionTabs title="Programlarımız" tabs={sections['Programlarımız']} />
+                  <SectionTabs
+                    title="Programlarımız"
+                    subtitle="Seviyenize uygun programı seçin, ders düzenini ve içeriğini inceleyin."
+                    variant="program"
+                    tabs={sections['Programlarımız']}
+                  />
                 </div>
               </Reveal>
             )}
@@ -55,7 +60,12 @@ export default function KurumDetay() {
             {sections['Rehberlik'] && (
               <Reveal delay={0.05}>
                 <div className="mt-14">
-                  <SectionTabs title="Rehberlik" tabs={sections['Rehberlik']} />
+                  <SectionTabs
+                    title="Rehberlik & Destek"
+                    subtitle="Öğrenci ve velilerimize sunduğumuz psikolojik danışmanlık ve rehberlik hizmetleri."
+                    variant="rehberlik"
+                    tabs={sections['Rehberlik']}
+                  />
                 </div>
               </Reveal>
             )}

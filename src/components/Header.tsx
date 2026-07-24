@@ -8,6 +8,13 @@ export function Header() {
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
 
+  // Koyu (mesh) hero'ya sahip iç sayfalar — üstteyken menü açık renkte olmalı
+  const darkHeroPrefixes = ['/kurumsal', '/hakkimizda', '/egitim-felsefemiz', '/bolgelerimiz', '/kurumlarimiz', '/iletisim']
+  const darkHero = darkHeroPrefixes.some((p) => pathname === p || pathname.startsWith(p + '/'))
+  const overDark = darkHero && !scrolled && !open
+  // Logo & mobil buton: koyu hero'da veya menü açıkken (koyu overlay) açık renk
+  const lightUI = overDark || (open && !scrolled)
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
     onScroll()
@@ -35,7 +42,9 @@ export function Header() {
           className={`flex items-center justify-between rounded-2xl px-4 transition-all duration-500 ${
             scrolled
               ? 'glass border border-white/60 py-2.5 shadow-[0_10px_40px_-20px_rgba(16,32,31,0.5)]'
-              : 'border border-transparent py-2'
+              : overDark
+                ? 'border border-white/15 bg-white/5 py-2 backdrop-blur-sm'
+                : 'border border-transparent py-2'
           }`}
         >
           <Link to="/" className="flex items-center gap-2 shrink-0" aria-label={site.name}>
@@ -44,7 +53,7 @@ export function Header() {
               alt={site.name}
               width={132}
               height={38}
-              className="h-9 w-auto"
+              className={`h-9 w-auto transition-[filter] duration-500 ${lightUI ? '[filter:brightness(0)_invert(1)]' : ''}`}
               fetchPriority="high"
             />
           </Link>
@@ -57,7 +66,13 @@ export function Header() {
                 end={item.to === '/'}
                 className={({ isActive }) =>
                   `relative rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
-                    isActive ? 'text-brand-600' : 'text-ink-soft hover:text-brand-600'
+                    overDark
+                      ? isActive
+                        ? 'text-white'
+                        : 'text-white/75 hover:text-white'
+                      : isActive
+                        ? 'text-brand-600'
+                        : 'text-ink-soft hover:text-brand-600'
                   }`
                 }
               >
@@ -67,7 +82,7 @@ export function Header() {
                     {isActive && (
                       <motion.span
                         layoutId="nav-pill"
-                        className="absolute inset-0 -z-10 rounded-full bg-brand-50"
+                        className={`absolute inset-0 -z-10 rounded-full ${overDark ? 'bg-white/15' : 'bg-brand-50'}`}
                         transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                       />
                     )}
@@ -80,12 +95,18 @@ export function Header() {
           <div className="flex items-center gap-2">
             <a
               href={site.phoneHref}
-              className="hidden rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-brand-500 hover:-translate-y-0.5 md:inline-flex"
+              className={`hidden rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 md:inline-flex ${
+                overDark
+                  ? 'bg-white text-brand-700 hover:bg-white/90'
+                  : 'bg-brand-600 text-white hover:bg-brand-500'
+              }`}
             >
               Hemen Kayıt
             </a>
             <button
-              className="grid h-11 w-11 place-items-center rounded-xl border border-brand-100 text-brand-700 lg:hidden"
+              className={`grid h-11 w-11 place-items-center rounded-xl border transition-colors lg:hidden ${
+                lightUI ? 'border-white/30 text-white' : 'border-brand-100 text-brand-700'
+              }`}
               onClick={() => setOpen((v) => !v)}
               aria-label="Menü"
               aria-expanded={open}

@@ -1,6 +1,7 @@
 import { PageHero } from '../components/PageHero'
 import { Reveal } from '../components/Reveal'
 import { SectionHeading, Button } from '../components/ui'
+import { CountUp } from '../components/CountUp'
 import { pillars, site, stats, timeline } from '../data/site'
 import { IMG } from '../data/images'
 
@@ -103,7 +104,9 @@ export default function Hakkimizda() {
           {stats.map((s, i) => (
             <Reveal key={s.label} delay={i * 0.08}>
               <div className="text-center">
-                <p className="text-4xl font-bold text-gradient lg:text-5xl">{s.value}</p>
+                <p className="text-4xl font-bold text-gradient lg:text-5xl">
+                  <CountUp value={s.value} />
+                </p>
                 <p className="mt-1 text-sm text-ink-soft">{s.label}</p>
               </div>
             </Reveal>

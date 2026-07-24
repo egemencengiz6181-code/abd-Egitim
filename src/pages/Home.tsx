@@ -1,8 +1,11 @@
-import { motion } from 'framer-motion'
+import { useRef } from 'react'
+import { motion, useScroll, useTransform } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { Button, Eyebrow, SectionHeading } from '../components/ui'
 import { Reveal, stagger, staggerItem } from '../components/Reveal'
 import { Countdown } from '../components/Countdown'
+import { CountUp } from '../components/CountUp'
+import { BrandMarquee } from '../components/BrandMarquee'
 import { features, institutions, pillars, programs, site, stats, testimonials } from '../data/site'
 import { IMG } from '../data/images'
 
@@ -50,7 +53,7 @@ function Hero() {
             >
               Kendine Güven,{' '}
               <span className="relative whitespace-nowrap">
-                <span className="text-gradient">Yapabileceğine</span>
+                <span className="text-gradient-anim">Yapabileceğine</span>
               </span>{' '}
               İnan
             </motion.h1>
@@ -115,20 +118,26 @@ function Hero() {
 }
 
 function HeroVisual() {
+  const ref = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const imgY = useTransform(scrollYProgress, [0, 1], ['0%', '18%'])
+
   return (
     <motion.div
+      ref={ref}
       initial={{ opacity: 0, scale: 0.96, y: 20 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
       className="relative"
     >
       <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-500 to-brand-700 shadow-[0_40px_80px_-30px_rgba(16,32,31,0.5)]">
-        <img
+        <motion.img
+          style={{ y: imgY }}
           src={IMG.hero}
           alt="ABD Eğitim Kurumları öğrencileri"
           width={720}
           height={840}
-          className="h-[440px] w-full object-cover sm:h-[520px]"
+          className="h-[440px] w-full scale-110 object-cover sm:h-[520px]"
           fetchPriority="high"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-brand-950/70 via-transparent to-transparent" />
@@ -170,11 +179,18 @@ function TrustBar() {
         >
           {stats.map((s) => (
             <motion.div key={s.label} variants={staggerItem} className="text-center lg:text-left">
-              <dd className="text-4xl font-bold text-gradient lg:text-5xl">{s.value}</dd>
+              <dd className="text-4xl font-bold text-gradient lg:text-5xl">
+                <CountUp value={s.value} />
+              </dd>
               <dt className="mt-1 text-sm font-medium text-ink-soft">{s.label}</dt>
             </motion.div>
           ))}
         </motion.dl>
+      </div>
+      <div className="border-t border-brand-100/60 py-5">
+        <div className="max-w-shell container-px">
+          <BrandMarquee />
+        </div>
       </div>
     </section>
   )

@@ -90,6 +90,37 @@ h1, h2, h3, h4 {
     color: transparent;
   }
 
+  .text-gradient-anim {
+    background: linear-gradient(
+      110deg,
+      var(--color-brand-600) 0%,
+      var(--color-brand-400) 30%,
+      var(--color-brand-300) 50%,
+      var(--color-brand-400) 70%,
+      var(--color-brand-600) 100%
+    );
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine 6s linear infinite;
+  }
+
+  @keyframes shine {
+    to { background-position: -220% 0; }
+  }
+
+  .marquee-track {
+    animation: marquee 32s linear infinite;
+  }
+  .marquee-mask {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+
   .glass {
     background: rgba(255, 255, 255, 0.72);
     backdrop-filter: saturate(180%) blur(18px);

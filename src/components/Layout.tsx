@@ -1,6 +1,19 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
+import { motion, useScroll, useSpring } from 'framer-motion'
 import { site } from '../data/site'
+
+/** Sayfanın en üstünde ince scroll ilerleme çubuğu. */
+export function ScrollProgress() {
+  const { scrollYProgress } = useScroll()
+  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.3 })
+  return (
+    <motion.div
+      style={{ scaleX }}
+      className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-gradient-to-r from-brand-600 via-brand-400 to-brand-300"
+    />
+  )
+}
 
 /** Sayfa değişince en üste kaydırır. */
 export function ScrollToTop() {

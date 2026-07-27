@@ -121,6 +121,11 @@ h1, h2, h3, h4 {
     to { transform: translateX(-50%); }
   }
 
+  @keyframes banner-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
   .glass {
     background: rgba(255, 255, 255, 0.72);
     backdrop-filter: saturate(180%) blur(18px);
@@ -143,6 +148,26 @@ h1, h2, h3, h4 {
     background-size: 44px 44px;
     -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 40%, transparent 100%);
     mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 40%, transparent 100%);
+  }
+}
+
+/* Banner slider — aktif noktadaki otomatik geçiş göstergesi.
+   Otomatik geçişi bu animasyonun bitişi tetikler; böylece duraklatma ile
+   gösterge her zaman birebir aynı saati kullanır. */
+.banner-progress {
+  transform-origin: left;
+  animation: banner-progress 6s linear forwards;
+}
+.banner-progress[data-paused='true'] {
+  animation-play-state: paused;
+}
+.banner-slider:has(:focus-visible) .banner-progress {
+  animation-play-state: paused;
+}
+/* Yalnızca gerçek hover'ı olan cihazlarda duraklat (dokunmatikte takılı kalmasın) */
+@media (hover: hover) {
+  .banner-slider:hover .banner-progress {
+    animation-play-state: paused;
   }
 }
 

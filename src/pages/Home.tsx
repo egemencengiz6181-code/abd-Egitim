@@ -6,12 +6,14 @@ import { Reveal, stagger, staggerItem } from '../components/Reveal'
 import { Countdown } from '../components/Countdown'
 import { CountUp } from '../components/CountUp'
 import { BrandMarquee } from '../components/BrandMarquee'
+import { BannerSlider } from '../components/BannerSlider'
 import { features, institutions, pillars, programs, site, stats, testimonials } from '../data/site'
 import { IMG } from '../data/images'
 
 export default function Home() {
   return (
     <>
+      <BannerStrip />
       <Hero />
       <TrustBar />
       <Pillars />
@@ -25,9 +27,25 @@ export default function Home() {
   )
 }
 
+function BannerStrip() {
+  return (
+    <section className="relative bg-sand-50 pt-24 sm:pt-28" aria-label="Duyuru bannerları">
+      <div className="max-w-shell container-px">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <BannerSlider />
+        </motion.div>
+      </div>
+    </section>
+  )
+}
+
 function Hero() {
   return (
-    <section className="relative overflow-hidden bg-sand-50 pt-28 pb-16 sm:pt-36 sm:pb-24">
+    <section className="relative overflow-hidden bg-sand-50 pt-14 pb-16 sm:pt-20 sm:pb-24">
       <div className="pointer-events-none absolute inset-0 grid-fade" />
       <motion.div
         className="pointer-events-none absolute -left-32 top-24 h-96 w-96 rounded-full bg-brand-200/40 blur-[110px]"

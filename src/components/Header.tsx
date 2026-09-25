@@ -160,7 +160,7 @@ export function Header() {
               <a href={site.phoneHref} className="mt-4 rounded-full bg-brand-600 px-6 py-3.5 text-center text-base font-semibold text-white">
                 Hemen Kayıt Ol
               </a>
-              <a href={site.whatsapp} className="rounded-full border border-brand-200 px-6 py-3.5 text-center text-base font-semibold text-brand-700">
+              <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="rounded-full border border-brand-200 px-6 py-3.5 text-center text-base font-semibold text-brand-700">
                 WhatsApp
               </a>
             </motion.nav>

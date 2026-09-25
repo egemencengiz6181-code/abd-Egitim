@@ -8,11 +8,13 @@ export function PageHero({
   title,
   desc,
   crumb,
+  parent,
 }: {
   eyebrow: string
   title: ReactNode
   desc?: string
   crumb: string
+  parent?: { label: string; to: string }
 }) {
   return (
     <section className="relative overflow-hidden mesh-brand pt-32 pb-20 sm:pt-40 sm:pb-24">
@@ -27,10 +29,16 @@ export function PageHero({
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="mb-6 flex items-center gap-2 text-sm text-brand-200/80"
+          className="mb-6 flex flex-wrap items-center gap-2 text-sm text-brand-200/80"
         >
           <Link to="/" className="transition-colors hover:text-white">Anasayfa</Link>
           <span className="text-brand-300/50">/</span>
+          {parent && (
+            <>
+              <Link to={parent.to} className="transition-colors hover:text-white">{parent.label}</Link>
+              <span className="text-brand-300/50">/</span>
+            </>
+          )}
           <span className="text-white">{crumb}</span>
         </motion.nav>
         <motion.div

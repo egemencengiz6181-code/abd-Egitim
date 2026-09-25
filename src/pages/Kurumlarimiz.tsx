@@ -1,20 +1,29 @@
-import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { PageHero } from '../components/PageHero'
 import { Reveal } from '../components/Reveal'
 import { SectionHeading, Button } from '../components/ui'
-import { institutions, site, type Institution } from '../data/site'
+import { institutions, regions, site, type Institution } from '../data/site'
 
 const filters = ['Tümü', 'Özel Okul', 'Premium', 'Kurs'] as const
 type Filter = (typeof filters)[number]
 
 export default function Kurumlarimiz() {
   const [active, setActive] = useState<Filter>('Tümü')
+  const [params, setParams] = useSearchParams()
 
-  const list = useMemo(
-    () => (active === 'Tümü' ? institutions : institutions.filter((i) => i.category === active)),
-    [active],
+  // Bölgelerimiz sayfasından gelen konum filtresi: ?bolge=<slug> veya ?ilce=<ilçe>
+  const region = regions.find((r) => r.slug === params.get('bolge'))
+  const district = params.get('ilce')
+  const place = region
+    ? { label: region.name, districts: region.districts }
+    : district && institutions.some((i) => i.district === district)
+      ? { label: district, districts: [district] }
+      : null
+
+  const list = institutions.filter(
+    (i) => (active === 'Tümü' || i.category === active) && (!place || place.districts.includes(i.district)),
   )
 
   return (
@@ -22,7 +31,7 @@ export default function Kurumlarimiz() {
       <PageHero
         crumb="Kurumlarımız"
         eyebrow="Kurumlarımız"
-        title={<>Bir marka ailesi, <span className="text-brand-300">18 kurum</span></>}
+        title={<>Bir marka ailesi, <span className="text-brand-300">{institutions.length} kurum</span></>}
         desc="Özel okullarımız, premium ve butik kurslarımızla İstanbul genelinde geniş bir eğitim ağı sunuyoruz."
       />
 
@@ -49,10 +58,33 @@ export default function Kurumlarimiz() {
             ))}
           </div>
 
+          {place && (
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+              <span className="text-sm text-ink-soft">Konum:</span>
+              <button
+                onClick={() => setParams({}, { replace: true })}
+                className="inline-flex items-center gap-2 rounded-full border border-brand-300 bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700 transition-colors hover:bg-brand-100"
+                aria-label={`${place.label} filtresini kaldır`}
+              >
+                {place.label}
+                <span aria-hidden className="text-base leading-none">×</span>
+              </button>
+              <Link to="/bolgelerimiz" className="text-sm font-medium text-brand-600 hover:underline">
+                Başka bölge seç
+              </Link>
+            </div>
+          )}
+
+          {list.length === 0 && (
+            <p className="mt-10 rounded-3xl border border-dashed border-brand-200 bg-white p-10 text-center text-ink-soft">
+              Bu seçime uygun kurum bulunamadı. Filtreleri değiştirerek tekrar deneyin.
+            </p>
+          )}
+
           <motion.div layout className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence mode="popLayout">
               {list.map((inst) => (
-                <InstitutionCard key={inst.name} inst={inst} />
+                <InstitutionCard key={inst.slug} inst={inst} />
               ))}
             </AnimatePresence>
           </motion.div>

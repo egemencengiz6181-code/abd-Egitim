@@ -177,7 +177,7 @@ function HeroVisual() {
         transition={{ delay: 0.75 }}
         className="absolute -right-3 top-8 rounded-2xl bg-brand-600 p-4 text-white shadow-glow sm:-right-6"
       >
-        <p className="text-3xl font-bold">18</p>
+        <p className="text-3xl font-bold">{institutions.length}</p>
         <p className="text-sm text-brand-100/80">Kurum & Şube</p>
       </motion.div>
     </motion.div>

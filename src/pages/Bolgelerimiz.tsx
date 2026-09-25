@@ -26,27 +26,51 @@ export default function Bolgelerimiz() {
           </Reveal>
 
           <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {regions.map((r, i) => (
-              <Reveal key={r.name} delay={i * 0.08}>
-                <div className="group h-full overflow-hidden rounded-3xl border border-brand-100 bg-white p-7 transition-all duration-500 hover:-translate-y-1 hover:shadow-card">
-                  <div className="flex items-start justify-between">
-                    <div className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-50 text-brand-600">
-                      <svg viewBox="0 0 24 24" className="h-6 w-6 fill-none stroke-current stroke-2">
-                        <path d="M12 21s-7-6.5-7-11a7 7 0 0114 0c0 4.5-7 11-7 11z" strokeLinejoin="round" />
-                        <circle cx="12" cy="10" r="2.5" />
-                      </svg>
+            {regions.map((r, i) => {
+              const list = institutions.filter((inst) => r.districts.includes(inst.district))
+              return (
+                <Reveal key={r.slug} delay={i * 0.08}>
+                  <div className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-brand-100 bg-white p-7 transition-all duration-500 hover:-translate-y-1 hover:border-brand-300 hover:shadow-card">
+                    <div className="flex items-start justify-between">
+                      <div className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-50 text-brand-600 transition-colors duration-300 group-hover:bg-brand-600 group-hover:text-white">
+                        <svg viewBox="0 0 24 24" className="h-6 w-6 fill-none stroke-current stroke-2">
+                          <path d="M12 21s-7-6.5-7-11a7 7 0 0114 0c0 4.5-7 11-7 11z" strokeLinejoin="round" />
+                          <circle cx="12" cy="10" r="2.5" />
+                        </svg>
+                      </div>
+                      <span className="rounded-full bg-brand-600 px-3 py-1 text-xs font-bold text-white">{r.count} Kurum</span>
                     </div>
-                    <span className="rounded-full bg-brand-600 px-3 py-1 text-xs font-bold text-white">{r.count} Kurum</span>
+                    <h3 className="mt-5 text-xl font-bold text-ink">
+                      {/* Kartın tamamını kaplayan bağlantı; içteki kurum linkleri z-index ile üstte kalır */}
+                      <Link to={`/kurumlarimiz?bolge=${r.slug}`} className="after:absolute after:inset-0 after:content-['']">
+                        {r.name}
+                      </Link>
+                    </h3>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {r.districts.map((d) => (
+                        <span key={d} className="rounded-full bg-sand-100 px-3 py-1 text-xs font-medium text-ink-soft">{d}</span>
+                      ))}
+                    </div>
+                    <ul className="relative z-10 mt-5 flex-1 space-y-1 border-t border-brand-100 pt-4">
+                      {list.map((inst) => (
+                        <li key={inst.slug}>
+                          <Link
+                            to={`/kurumlarimiz/${inst.slug}`}
+                            className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-sm text-ink-soft transition-colors hover:bg-brand-50 hover:text-brand-600"
+                          >
+                            <span>{inst.name}</span>
+                            <span aria-hidden className="text-brand-300">→</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 transition-all duration-300 group-hover:gap-2">
+                      Bölgedeki kurumları gör <span aria-hidden>→</span>
+                    </span>
                   </div>
-                  <h3 className="mt-5 text-xl font-bold text-ink">{r.name}</h3>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {r.districts.map((d) => (
-                      <span key={d} className="rounded-full bg-sand-100 px-3 py-1 text-xs font-medium text-ink-soft">{d}</span>
-                    ))}
-                  </div>
-                </div>
-              </Reveal>
-            ))}
+                </Reveal>
+              )
+            })}
           </div>
         </div>
       </section>
@@ -67,9 +91,12 @@ export default function Bolgelerimiz() {
               <div className="mt-8 flex flex-wrap gap-3">
                 {districts.map((d, i) => (
                   <Reveal key={d} delay={i * 0.03}>
-                    <span className="rounded-xl border border-brand-100 bg-white px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-brand-300 hover:text-brand-600">
+                    <Link
+                      to={`/kurumlarimiz?ilce=${encodeURIComponent(d)}`}
+                      className="block rounded-xl border border-brand-100 bg-white px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-brand-300 hover:text-brand-600"
+                    >
                       {d}
-                    </span>
+                    </Link>
                   </Reveal>
                 ))}
               </div>

@@ -20,12 +20,14 @@ export default function KurumDetay() {
     ? related
     : institutions.filter((i) => i.slug !== slug).slice(0, 3)
 
+  const directions = detail.maps || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(detail.address)}`
   const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(detail.address)}&z=15&output=embed`
 
   return (
     <>
       <PageHero
         crumb={meta.name}
+        parent={{ label: 'Kurumlarımız', to: '/kurumlarimiz' }}
         eyebrow={`${meta.category} · ${meta.district}`}
         title={detail.name}
         desc={meta.focus}
@@ -124,9 +126,9 @@ export default function KurumDetay() {
                   </div>
                   <div className="mt-6 space-y-2.5">
                     <Button href={`tel:+${detail.phoneDigits}`} className="w-full">Hemen Ara</Button>
-                    {detail.maps && (
+                    {directions && (
                       <a
-                        href={detail.maps}
+                        href={directions}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex w-full items-center justify-center gap-2 rounded-full border border-brand-200 px-6 py-3 text-sm font-semibold text-brand-700 transition-colors hover:border-brand-400 hover:bg-brand-50"

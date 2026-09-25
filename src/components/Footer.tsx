@@ -1,6 +1,13 @@
 import { Link } from 'react-router-dom'
 import { nav, site } from '../data/site'
 
+const footerPrograms = [
+  { label: 'YKS Hazırlık', to: '/iletisim?program=YKS Hazırlık' },
+  { label: 'LGS Hazırlık', to: '/iletisim?program=LGS Hazırlık' },
+  { label: 'Özel Okul (K12)', to: '/kurumlarimiz/tarabya-yildiz-schools' },
+  { label: 'Yapay Zeka Destekli Sistem', to: '/egitim-felsefemiz' },
+]
+
 export function Footer() {
   return (
     <footer className="relative mt-24 overflow-hidden mesh-brand text-brand-100">
@@ -33,11 +40,14 @@ export function Footer() {
 
           <div>
             <h4 className="mb-5 text-sm font-bold uppercase tracking-widest text-brand-300">Programlar</h4>
-            <ul className="space-y-3 text-sm text-brand-100/75">
-              <li>YKS Hazırlık</li>
-              <li>LGS Hazırlık</li>
-              <li>Özel Okul (K12)</li>
-              <li>Yapay Zeka Destekli Sistem</li>
+            <ul className="space-y-3 text-sm">
+              {footerPrograms.map((p) => (
+                <li key={p.label}>
+                  <Link to={p.to} className="text-brand-100/75 transition-colors hover:text-white">
+                    {p.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 

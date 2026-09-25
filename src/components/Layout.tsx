@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { motion, useScroll, useSpring } from 'framer-motion'
-import { site } from '../data/site'
+import { institutions, nav, site } from '../data/site'
 
 /** Sayfanın en üstünde ince scroll ilerleme çubuğu. */
 export function ScrollProgress() {
@@ -20,6 +20,24 @@ export function ScrollToTop() {
   const { pathname } = useLocation()
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+  }, [pathname])
+  return null
+}
+
+/** Rota değişince sekme başlığını günceller. */
+export function PageTitle() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const base = `${site.name} | ${site.slogan}`
+    if (pathname === '/') {
+      document.title = base
+      return
+    }
+    const slug = pathname.match(/^\/kurumlarimiz\/([^/]+)/)?.[1]
+    const label = slug
+      ? institutions.find((i) => i.slug === slug)?.name
+      : nav.find((n) => n.to === pathname)?.label
+    document.title = `${label ?? 'Sayfa Bulunamadı'} | ${site.name}`
   }, [pathname])
   return null
 }

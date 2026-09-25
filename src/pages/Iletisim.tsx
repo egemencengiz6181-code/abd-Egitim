@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { PageHero } from '../components/PageHero'
 import { Reveal } from '../components/Reveal'
 import { SectionHeading } from '../components/ui'
-import { faqs, site } from '../data/site'
+import { faqs, institutions, site } from '../data/site'
 
 export default function Iletisim() {
   return (
@@ -31,13 +32,10 @@ export default function Iletisim() {
                 { label: 'Telefon', value: site.phone, href: site.phoneHref, icon: 'phone' },
                 { label: 'WhatsApp', value: 'Hızlı mesaj gönderin', href: site.whatsapp, icon: 'chat' },
                 { label: 'E-posta', value: site.email, href: `mailto:${site.email}`, icon: 'mail' },
-                { label: 'Adres', value: site.address, href: '#', icon: 'pin' },
+                { label: 'Kurumlarımız', value: `${site.address} · Size en yakın şubeyi bulun`, href: '/bolgelerimiz', icon: 'pin' },
               ].map((c, i) => (
                 <Reveal key={c.label} delay={i * 0.08}>
-                  <a
-                    href={c.href}
-                    className="group flex items-center gap-4 rounded-2xl border border-brand-100 bg-white p-5 transition-all duration-300 hover:border-brand-300 hover:shadow-card"
-                  >
+                  <ContactCard href={c.href}>
                     <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
                       <ContactIcon name={c.icon} />
                     </span>
@@ -45,7 +43,7 @@ export default function Iletisim() {
                       <span className="block text-xs font-bold uppercase tracking-widest text-brand-400">{c.label}</span>
                       <span className="block font-semibold text-ink">{c.value}</span>
                     </span>
-                  </a>
+                  </ContactCard>
                 </Reveal>
               ))}
             </div>
@@ -81,8 +79,12 @@ export default function Iletisim() {
   )
 }
 
+const programOptions = ['YKS Hazırlık', 'LGS Hazırlık', 'Özel Okul (K12)', 'Diğer']
+
 function ContactForm() {
   const [sent, setSent] = useState(false)
+  const [params] = useSearchParams()
+  const initialProgram = programOptions.find((o) => o === params.get('program')) ?? programOptions[0]
 
   return (
     <div className="rounded-[2rem] border border-brand-100 bg-white p-8 shadow-card sm:p-10">
@@ -95,7 +97,9 @@ function ContactForm() {
           <div>
             <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-brand-50 text-3xl text-brand-600">✓</div>
             <h3 className="mt-5 text-2xl font-bold text-ink">Talebiniz alındı</h3>
-            <p className="mt-2 text-ink-soft">En kısa sürede sizinle iletişime geçeceğiz.</p>
+            <p className="mt-2 text-ink-soft">
+              WhatsApp penceresinde mesajı göndermeyi unutmayın; en kısa sürede sizinle iletişime geçeceğiz.
+            </p>
             <button onClick={() => setSent(false)} className="mt-6 font-semibold text-brand-600">
               Yeni form gönder
             </button>
@@ -105,6 +109,18 @@ function ContactForm() {
         <form
           onSubmit={(e) => {
             e.preventDefault()
+            // Sunucu tarafı olmadığından talep, doldurulmuş bir WhatsApp mesajı olarak iletilir
+            const f = new FormData(e.currentTarget)
+            const lines = [
+              'Merhaba, ön kayıt / bilgi talebim var.',
+              `Ad Soyad: ${f.get('name')}`,
+              `Telefon: ${f.get('phone')}`,
+              f.get('email') && `E-posta: ${f.get('email')}`,
+              `Program: ${f.get('program')}`,
+              f.get('institution') && `Kurum: ${f.get('institution')}`,
+              f.get('message') && `Mesaj: ${f.get('message')}`,
+            ].filter(Boolean)
+            window.open(`${site.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener')
             setSent(true)
           }}
           className="space-y-5"
@@ -116,20 +132,36 @@ function ContactForm() {
           </div>
           <Field label="E-posta" name="email" type="email" placeholder="ornek@eposta.com" />
           <div>
-            <label className="mb-2 block text-sm font-semibold text-ink">İlgilendiğiniz Program</label>
+            <label htmlFor="program" className="mb-2 block text-sm font-semibold text-ink">İlgilendiğiniz Program</label>
             <select
+              id="program"
               name="program"
+              defaultValue={initialProgram}
               className="w-full rounded-xl border border-brand-100 bg-sand-50 px-4 py-3 text-ink outline-none transition-colors focus:border-brand-400 focus:bg-white"
             >
-              <option>YKS Hazırlık</option>
-              <option>LGS Hazırlık</option>
-              <option>Özel Okul (K12)</option>
-              <option>Diğer</option>
+              {programOptions.map((o) => (
+                <option key={o}>{o}</option>
+              ))}
             </select>
           </div>
           <div>
-            <label className="mb-2 block text-sm font-semibold text-ink">Mesajınız</label>
+            <label htmlFor="institution" className="mb-2 block text-sm font-semibold text-ink">Tercih Ettiğiniz Kurum</label>
+            <select
+              id="institution"
+              name="institution"
+              defaultValue=""
+              className="w-full rounded-xl border border-brand-100 bg-sand-50 px-4 py-3 text-ink outline-none transition-colors focus:border-brand-400 focus:bg-white"
+            >
+              <option value="">Fark etmez / Önerin</option>
+              {institutions.map((i) => (
+                <option key={i.slug} value={i.name}>{i.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="message" className="mb-2 block text-sm font-semibold text-ink">Mesajınız</label>
             <textarea
+              id="message"
               name="message"
               rows={4}
               placeholder="Bize kısaca ihtiyacınızdan bahsedin..."
@@ -140,7 +172,7 @@ function ContactForm() {
             type="submit"
             className="w-full rounded-full bg-brand-600 px-6 py-3.5 font-semibold text-white transition-all duration-300 hover:bg-brand-500 hover:-translate-y-0.5"
           >
-            Gönder
+            WhatsApp ile Gönder
           </button>
           <p className="text-center text-xs text-ink-soft">
             Formu göndererek size ulaşmamız için iletişim bilgilerinizi paylaşmayı kabul edersiniz.
@@ -166,10 +198,11 @@ function Field({
 }) {
   return (
     <div>
-      <label className="mb-2 block text-sm font-semibold text-ink">
+      <label htmlFor={name} className="mb-2 block text-sm font-semibold text-ink">
         {label} {required && <span className="text-brand-400">*</span>}
       </label>
       <input
+        id={name}
         name={name}
         type={type}
         placeholder={placeholder}
@@ -177,6 +210,18 @@ function Field({
         className="w-full rounded-xl border border-brand-100 bg-sand-50 px-4 py-3 text-ink outline-none transition-colors placeholder:text-ink-soft/50 focus:border-brand-400 focus:bg-white"
       />
     </div>
+  )
+}
+
+function ContactCard({ href, children }: { href: string; children: ReactNode }) {
+  const cls =
+    'group flex items-center gap-4 rounded-2xl border border-brand-100 bg-white p-5 transition-all duration-300 hover:border-brand-300 hover:shadow-card'
+  if (href.startsWith('/')) return <Link to={href} className={cls}>{children}</Link>
+  const external = href.startsWith('http')
+  return (
+    <a href={href} className={cls} {...(external && { target: '_blank', rel: 'noopener noreferrer' })}>
+      {children}
+    </a>
   )
 }
 

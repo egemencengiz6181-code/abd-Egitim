@@ -23,13 +23,6 @@ export const nav: NavItem[] = [
   { label: 'İletişim', to: '/iletisim' },
 ]
 
-export const stats = [
-  { value: '15+', label: 'Yıllık Deneyim' },
-  { value: '18', label: 'Kurum & Şube' },
-  { value: '25.000+', label: 'Mezun Öğrenci' },
-  { value: '%94', label: 'Veli Memnuniyeti' },
-]
-
 export const pillars = [
   {
     key: 'ayricalik',
@@ -116,13 +109,33 @@ export const institutions: Institution[] = [
   { slug: 'bahcelievler-sevinc', name: 'Bahçelievler Sevinç Dershanesi', brand: 'Sevinç', district: 'Bahçelievler', category: 'Kurs', focus: 'YKS · LGS' },
 ]
 
-export const regions = [
-  { name: 'Sarıyer Bölgesi', districts: ['Tarabya', 'Zekeriyaköy'], count: 3 },
-  { name: 'Bakırköy Bölgesi', districts: ['Florya', 'Bakırköy', 'Bahçelievler'], count: 3 },
-  { name: 'Bahçelievler Bölgesi', districts: ['Şirinevler', 'Sefaköy'], count: 4 },
-  { name: 'Küçükçekmece Bölgesi', districts: ['Halkalı', 'Sefaköy'], count: 3 },
-  { name: 'Büyükçekmece Bölgesi', districts: ['Mimaroba'], count: 1 },
-  { name: 'Esenler Bölgesi', districts: ['Esenler'], count: 1 },
+export type Region = {
+  slug: string
+  name: string
+  districts: string[]
+  count: number
+}
+
+/** İlçe → idari bölge eşleşmesi (kurum adreslerine göre). Kurum sayıları otomatik hesaplanır. */
+const regionDefs: Omit<Region, 'count'>[] = [
+  { slug: 'sariyer', name: 'Sarıyer Bölgesi', districts: ['Tarabya', 'Zekeriyaköy'] },
+  { slug: 'bakirkoy', name: 'Bakırköy Bölgesi', districts: ['Florya', 'Bakırköy'] },
+  { slug: 'bahcelievler', name: 'Bahçelievler Bölgesi', districts: ['Şirinevler', 'Bahçelievler'] },
+  { slug: 'kucukcekmece', name: 'Küçükçekmece Bölgesi', districts: ['Halkalı', 'Sefaköy'] },
+  { slug: 'buyukcekmece', name: 'Büyükçekmece Bölgesi', districts: ['Mimaroba'] },
+  { slug: 'esenler', name: 'Esenler Bölgesi', districts: ['Esenler'] },
+]
+
+export const regions: Region[] = regionDefs.map((r) => ({
+  ...r,
+  count: institutions.filter((i) => r.districts.includes(i.district)).length,
+}))
+
+export const stats = [
+  { value: '15+', label: 'Yıllık Deneyim' },
+  { value: String(institutions.length), label: 'Kurum & Şube' },
+  { value: '25.000+', label: 'Mezun Öğrenci' },
+  { value: '%94', label: 'Veli Memnuniyeti' },
 ]
 
 export const programs = [

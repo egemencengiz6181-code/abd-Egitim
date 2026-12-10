@@ -156,7 +156,7 @@ function HeroVisual() {
           width={720}
           height={840}
           className="h-[440px] w-full scale-110 object-cover sm:h-[520px]"
-          fetchPriority="high"
+          {...{ fetchpriority: "high" }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-brand-950/70 via-transparent to-transparent" />
       </div>
@@ -313,7 +313,7 @@ function FromPastToToday() {
                 />
               </div>
               <div className="absolute -bottom-6 -right-4 hidden rounded-2xl bg-brand-600 p-6 text-white shadow-glow sm:block">
-                <p className="text-4xl font-bold">{new Date().getFullYear() - site.founded}</p>
+                <p className="text-4xl font-bold" suppressHydrationWarning>{new Date().getFullYear() - site.founded}</p>
                 <p className="max-w-[7rem] text-sm text-brand-100/80">Yıllık köklü deneyim</p>
               </div>
             </div>

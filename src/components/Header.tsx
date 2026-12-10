@@ -54,7 +54,7 @@ export function Header() {
               width={132}
               height={38}
               className={`h-9 w-auto transition-[filter] duration-500 ${lightUI ? '[filter:brightness(0)_invert(1)]' : ''}`}
-              fetchPriority="high"
+              {...{ fetchpriority: "high" }}
             />
           </Link>
 

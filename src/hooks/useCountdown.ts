@@ -13,9 +13,12 @@ function diff(target: number) {
 /** Verilen tarihe kalan süreyi canlı olarak sayar. */
 export function useCountdown(dateISO: string) {
   const target = new Date(dateISO).getTime()
-  const [time, setTime] = useState(() => diff(target))
+  // İlk render sabit (0) — prerender edilen HTML ile hydrate sırasındaki değer aynı olsun diye;
+  // gerçek süre mount sonrası hemen hesaplanır.
+  const [time, setTime] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 })
 
   useEffect(() => {
+    setTime(diff(target))
     const id = setInterval(() => setTime(diff(target)), 1000)
     return () => clearInterval(id)
   }, [target])

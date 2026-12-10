@@ -2,7 +2,7 @@ import { Suspense, lazy } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { Header } from './components/Header'
 import { Footer } from './components/Footer'
-import { ScrollToTop, FloatingContact, ScrollProgress, PageTitle } from './components/Layout'
+import { ScrollToTop, FloatingContact, ScrollProgress, Seo } from './components/Layout'
 
 const Home = lazy(() => import('./pages/Home'))
 const Kurumsal = lazy(() => import('./pages/Kurumsal'))
@@ -26,7 +26,7 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
-      <PageTitle />
+      <Seo />
       <ScrollProgress />
       <Header />
       <main>

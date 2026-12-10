@@ -71,7 +71,7 @@ export function Footer() {
         </div>
 
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-brand-100/60 sm:flex-row">
-          <p>© {new Date().getFullYear()} {site.name}. Tüm hakları saklıdır.</p>
+          <p suppressHydrationWarning>© {new Date().getFullYear()} {site.name}. Tüm hakları saklıdır.</p>
           <p>Ayrıcalık · Bilgi · Değer</p>
         </div>
       </div>

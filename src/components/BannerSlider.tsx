@@ -112,7 +112,7 @@ export function BannerSlider() {
                 height={828}
                 draggable={false}
                 loading={i === 0 ? 'eager' : 'lazy'}
-                fetchPriority={i === 0 ? 'high' : 'low'}
+                {...{ fetchpriority: i === 0 ? 'high' : 'low' }}
                 className="pointer-events-none block aspect-[1920/828] w-full select-none object-cover"
               />
             </div>

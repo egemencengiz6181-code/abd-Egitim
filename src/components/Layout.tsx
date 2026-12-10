@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { motion, useScroll, useSpring } from 'framer-motion'
-import { institutions, nav, site } from '../data/site'
+import { site } from '../data/site'
+import { getSeo } from '../seo'
 
 /** Sayfanın en üstünde ince scroll ilerleme çubuğu. */
 export function ScrollProgress() {
@@ -24,20 +25,60 @@ export function ScrollToTop() {
   return null
 }
 
-/** Rota değişince sekme başlığını günceller. */
-export function PageTitle() {
+function setMeta(attr: 'name' | 'property', key: string, content: string) {
+  let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)
+  if (!el) {
+    el = document.createElement('meta')
+    el.setAttribute(attr, key)
+    document.head.appendChild(el)
+  }
+  el.content = content
+}
+
+/**
+ * Rota değişince <head> SEO etiketlerini (title, description, canonical, OG, JSON-LD) günceller.
+ * İlk yüklemede değerler zaten prerender edilmiş HTML'de bulunur.
+ */
+export function Seo() {
   const { pathname } = useLocation()
   useEffect(() => {
-    const base = `${site.name} | ${site.slogan}`
-    if (pathname === '/') {
-      document.title = base
-      return
+    const seo = getSeo(pathname)
+    document.title = seo.title
+    setMeta('name', 'description', seo.description)
+    setMeta('name', 'robots', seo.robots)
+    setMeta('property', 'og:title', seo.title)
+    setMeta('property', 'og:description', seo.description)
+    setMeta('property', 'og:type', seo.ogType)
+    setMeta('property', 'og:image', seo.image)
+    setMeta('name', 'twitter:title', seo.title)
+    setMeta('name', 'twitter:description', seo.description)
+    setMeta('name', 'twitter:image', seo.image)
+
+    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+    if (seo.canonical) {
+      if (!canonical) {
+        canonical = document.createElement('link')
+        canonical.rel = 'canonical'
+        document.head.appendChild(canonical)
+      }
+      canonical.href = seo.canonical
+      setMeta('property', 'og:url', seo.canonical)
+    } else {
+      canonical?.remove()
     }
-    const slug = pathname.match(/^\/kurumlarimiz\/([^/]+)/)?.[1]
-    const label = slug
-      ? institutions.find((i) => i.slug === slug)?.name
-      : nav.find((n) => n.to === pathname)?.label
-    document.title = `${label ?? 'Sayfa Bulunamadı'} | ${site.name}`
+
+    let ld = document.getElementById('ld-json') as HTMLScriptElement | null
+    if (seo.jsonLd.length) {
+      if (!ld) {
+        ld = document.createElement('script')
+        ld.type = 'application/ld+json'
+        ld.id = 'ld-json'
+        document.head.appendChild(ld)
+      }
+      ld.textContent = JSON.stringify(seo.jsonLd)
+    } else {
+      ld?.remove()
+    }
   }, [pathname])
   return null
 }
